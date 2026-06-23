@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/ui :: head('FerreMax - Tienda')}"></head>
+<body>
+<div th:replace="~{fragments/ui :: navbar}"></div>
+<div th:replace="~{fragments/ui :: toasts}"></div>
+
+<main class="container-fluid px-4 mt-4 fade-up client-catalog-page">
+	<div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-3">
+		<div>
+			<h1 class="page-title mb-1">Tienda FerreMax</h1>
+			<p class="text-muted mb-0">
+				Busca productos por necesidad, categoria o nombre.
+				<span th:if="${totalProductos != null}"> <span th:text="${totalProductos}"></span> productos encontrados.</span>
+			</p>
+		</div>
+		<a class="btn btn-success btn-icon" th:href="@{/cliente/ia}">
+			<i class="bi bi-stars"></i>
+			Asistente IA
+		</a>
+	</div>
+
+	<div class="card shadow-sm mb-3">
+		<div class="card-body">
+			<form class="row g-2" th:action="@{/cliente/catalogo}" method="get">
+				<div class="col-md-10">
+					<div class="input-group">
+						<span class="input-group-text"><i class="bi bi-search"></i></span>
+						<input name="q" class="form-control" th:value="${q}" placeholder="Ejemplo: pintar pared, taladro, llave para tubos">
+					</div>
+				</div>
+				<div class="col-md-2"><button class="btn btn-success btn-icon w-100"><i class="bi bi-search"></i> Buscar</button></div>
+			</form>
+		</div>
+	</div>
+
+	<div class="row g-3">
+		<div class="col-sm-6 col-lg-4 col-xl-3" th:each="p : ${productos}">
+			<div class="card product-card shadow-sm">
+				<img class="product-img" th:src="${imagenes[p.idProducto]}" th:alt="${p.nombre}">
+				<div class="card-body">
+					<div class="d-flex justify-content-between align-items-start gap-2">
+						<h5 class="mb-1" th:text="${p.nombre}"></h5>
+						<span class="badge text-bg-success" th:text="${p.marca != null ? p.marca.nombre : 'Marca'}"></span>
+					</div>
+					<p class="text-muted small mb-2" th:text="${p.descripcion}"></p>
+					<p class="mb-1" th:text="${p.categoria != null ? p.categoria.nombre : '-'}"></p>
+					<div class="d-flex justify-content-between align-items-center mb-3">
+						<strong class="fs-4 text-success">S/ <span th:text="${p.precio}"></span></strong>
+						<span class="badge bg-secondary" th:text="${'Stock ' + p.stockActual}"></span>
+					</div>
+
+					<form class="mb-2" th:action="@{/cliente/favoritos/agregar}" method="post">
+						<select name="idCliente" class="form-select form-select-sm mb-2" required>
+							<option value="">Cliente</option>
+							<option th:each="c : ${clientes}" th:value="${c.idCliente}" th:text="${c.nombres}"></option>
+						</select>
+						<input type="hidden" name="idProducto" th:value="${p.idProducto}">
+						<button class="btn btn-outline-success btn-sm btn-icon w-100"><i class="bi bi-heart"></i> Favorito</button>
+					</form>
+
+					<form th:action="@{/cliente/valoraciones/registrar}" method="post">
+						<input type="hidden" name="idProducto" th:value="${p.idProducto}">
+						<select name="idCliente" class="form-select form-select-sm mb-2" required>
+							<option value="">Cliente</option>
+							<option th:each="c : ${clientes}" th:value="${c.idCliente}" th:text="${c.nombres}"></option>
+						</select>
+						<div class="input-group input-group-sm mb-2">
+							<span class="input-group-text"><i class="bi bi-star-fill text-warning"></i></span>
+							<select name="estrellas" class="form-select">
+								<option value="5">5 estrellas</option>
+								<option value="4">4 estrellas</option>
+								<option value="3">3 estrellas</option>
+								<option value="2">2 estrellas</option>
+								<option value="1">1 estrella</option>
+							</select>
+						</div>
+						<input name="comentario" class="form-control form-control-sm mb-2" placeholder="Comentario">
+						<button class="btn btn-outline-primary btn-sm btn-icon w-100"><i class="bi bi-chat-square-text"></i> Valorar</button>
+					</form>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<nav class="mt-4" th:if="${totalPaginas > 1}" aria-label="Paginacion de catalogo cliente">
+		<ul class="pagination justify-content-center flex-wrap gap-1">
+			<li class="page-item" th:classappend="${paginaActual == 1} ? 'disabled'">
+				<a class="page-link" th:href="@{/cliente/catalogo(pagina=${paginaActual - 1}, q=${q})}">
+					<i class="bi bi-chevron-left"></i>
+				</a>
+			</li>
+			<li class="page-item" th:each="n : ${#numbers.sequence(1, totalPaginas)}"
+				th:classappend="${n == paginaActual} ? 'active'">
+				<a class="page-link" th:href="@{/cliente/catalogo(pagina=${n}, q=${q})}" th:text="${n}"></a>
+			</li>
+			<li class="page-item" th:classappend="${paginaActual == totalPaginas} ? 'disabled'">
+				<a class="page-link" th:href="@{/cliente/catalogo(pagina=${paginaActual + 1}, q=${q})}">
+					<i class="bi bi-chevron-right"></i>
+				</a>
+			</li>
+		</ul>
+	</nav>
+</main>
+
+<div th:replace="~{fragments/ui :: scripts}"></div>
+</body>
+</html>

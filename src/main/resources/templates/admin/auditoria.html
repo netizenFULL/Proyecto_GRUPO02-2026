@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/ui :: head('FerreMax - Auditoria')}"></head>
+<body>
+<div th:replace="~{fragments/ui :: navbar}"></div>
+<div th:replace="~{fragments/ui :: toasts}"></div>
+<main class="container-fluid px-4 mt-4 fade-up">
+	<h1 class="page-title mb-1">Auditoria</h1>
+	<p class="text-muted">Registro de acciones importantes del sistema.</p>
+	<div class="card shadow-sm">
+		<div class="card-body table-responsive">
+			<table class="table table-hover align-middle">
+				<thead><tr><th>Fecha</th><th>Accion</th><th>Entidad</th></tr></thead>
+				<tbody>
+					<tr th:each="a : ${auditorias}">
+						<td th:text="${a.fecha}"></td>
+						<td><i class="bi bi-activity text-success me-1"></i><span th:text="${a.accion}"></span></td>
+						<td th:text="${a.entidad}"></td>
+					</tr>
+				</tbody>
+			</table>
+		</div>
+	</div>
+</main>
+<div th:replace="~{fragments/ui :: scripts}"></div>
+</body>
+</html>

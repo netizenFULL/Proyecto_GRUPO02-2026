@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/ui :: head('FerreMax - Verificacion')}"></head>
+<body>
+<div th:replace="~{fragments/ui :: navbar}"></div>
+<div th:replace="~{fragments/ui :: toasts}"></div>
+
+<main class="container py-5 fade-up">
+	<div class="card shadow auth-card">
+		<div class="card-body p-5 text-center">
+			<i class="bi bi-phone-vibrate display-3 text-success"></i>
+			<h1 class="page-title mt-3">Verifica tu celular</h1>
+			<p class="text-muted">Enviamos un codigo al numero <strong th:text="${telefono}"></strong>.</p>
+			<div class="alert alert-warning">
+				Modo demo: tu codigo es <strong th:text="${codigoDemo}"></strong>
+			</div>
+			<form class="mx-auto" style="max-width: 420px" th:action="@{/registro/verificar}" method="post">
+				<input name="codigo" class="form-control form-control-lg text-center mb-3" placeholder="Codigo de 6 digitos" required>
+				<button class="btn btn-success btn-icon w-100"><i class="bi bi-check2-circle"></i> Verificar y crear cuenta</button>
+			</form>
+		</div>
+	</div>
+</main>
+
+<div th:replace="~{fragments/ui :: scripts}"></div>
+</body>
+</html>

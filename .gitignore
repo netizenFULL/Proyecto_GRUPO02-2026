@@ -1,0 +1,30 @@
+# Build output
+target/
+*.class
+
+# Local runtime logs
+*.log
+*.out
+*.err
+spring-boot-*.out.log
+spring-boot-*.err.log
+ferremax-run-*.log
+
+# Local credentials and environment-specific config
+src/main/resources/application-local.properties
+application-local.properties
+.env
+.env.*
+
+# Uploaded runtime files
+uploads/
+
+# Eclipse / Spring Tool Suite workspace metadata
+.metadata/
+.settings/
+.classpath
+.project
+
+# OS files
+Thumbs.db
+.DS_Store

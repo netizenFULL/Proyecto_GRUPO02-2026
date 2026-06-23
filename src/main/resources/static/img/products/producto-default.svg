@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="420" viewBox="0 0 640 420" role="img" aria-label="Producto FerreMax">
+  <rect width="640" height="420" fill="#eef2f7"/>
+  <rect x="72" y="72" width="496" height="276" rx="24" fill="#ffffff" stroke="#cbd5e1" stroke-width="6"/>
+  <path d="M200 262h240l-34-64-54 44-50-78-52 98z" fill="#0f766e" opacity=".86"/>
+  <circle cx="236" cy="154" r="34" fill="#f59e0b"/>
+  <text x="320" y="358" text-anchor="middle" font-family="Arial, sans-serif" font-size="30" font-weight="700" fill="#334155">FerreMax</text>
+</svg>

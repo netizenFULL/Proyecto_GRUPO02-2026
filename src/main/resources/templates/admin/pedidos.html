@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/ui :: head('FerreMax - Pedidos')}"></head>
+<body>
+<div th:replace="~{fragments/ui :: navbar}"></div>
+<div th:replace="~{fragments/ui :: toasts}"></div>
+
+<main class="container-fluid px-4 py-4 fade-up">
+	<div class="admin-header mb-4">
+		<div>
+			<span class="eyebrow"><i class="bi bi-bag-check"></i> Ecommerce V2</span>
+			<h1 class="page-title mb-1">Pedidos y comprobantes</h1>
+			<p class="text-muted mb-0">Compras web, pagos sandbox y boletas/facturas academicas.</p>
+		</div>
+		<a class="btn btn-outline-success btn-icon" th:href="@{/dashboard}"><i class="bi bi-speedometer2"></i> Panel</a>
+	</div>
+
+	<div class="card shadow-sm">
+		<div class="card-header bg-white d-flex flex-wrap justify-content-between align-items-center gap-2">
+			<strong><i class="bi bi-list-check text-success"></i> Pedidos registrados</strong>
+			<div class="input-group input-group-sm" style="max-width: 340px">
+				<span class="input-group-text"><i class="bi bi-search"></i></span>
+				<input class="form-control table-search" data-target="#tablaPedidos" placeholder="Buscar pedido...">
+			</div>
+		</div>
+		<div class="card-body table-responsive">
+			<table id="tablaPedidos" class="table table-hover align-middle">
+				<thead><tr><th>Pedido</th><th>Fecha</th><th>Cliente</th><th>Total</th><th>Estado</th><th>Comprobante</th></tr></thead>
+				<tbody>
+					<tr th:each="p : ${pedidos}">
+						<td>#<span th:text="${p.idPedido}"></span></td>
+						<td th:text="${p.fechaPedido}"></td>
+						<td th:text="${p.cliente != null ? p.cliente.nombres : '-'}"></td>
+						<td><strong>S/ <span th:text="${p.total}"></span></strong></td>
+						<td><span class="badge text-bg-success status-dot" th:text="${p.estado}"></span></td>
+						<td>
+							<a class="btn btn-sm btn-outline-success btn-icon" th:href="@{/checkout/confirmacion/{id}(id=${p.idPedido})}">
+								<i class="bi bi-eye"></i> Ver
+							</a>
+						</td>
+					</tr>
+					<tr th:if="${#lists.isEmpty(pedidos)}"><td colspan="6" class="text-center text-muted">Aun no hay pedidos web</td></tr>
+				</tbody>
+			</table>
+		</div>
+	</div>
+</main>
+
+<div th:replace="~{fragments/ui :: scripts}"></div>
+</body>
+</html>

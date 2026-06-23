@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/ui :: head('FerreMax - Usuarios')}"></head>
+<body>
+<div th:replace="~{fragments/ui :: navbar}"></div>
+<div th:replace="~{fragments/ui :: toasts}"></div>
+
+<main class="container-fluid px-4 mt-4 fade-up admin-page">
+	<div class="commerce-header mb-4">
+		<div>
+			<span class="eyebrow"><i class="bi bi-people"></i> Administracion</span>
+			<h1 class="page-title mb-1">Usuarios y contactos</h1>
+			<p class="text-muted mb-0">Gestiona clientes, proveedores y accesos del sistema.</p>
+		</div>
+		<a class="btn btn-outline-success btn-icon" th:href="@{/dashboard}">
+			<i class="bi bi-speedometer2"></i> Panel
+		</a>
+	</div>
+
+	<div class="row g-3">
+		<div class="col-lg-4">
+			<div class="card shadow-sm h-100">
+				<div class="card-header bg-white"><strong><i class="bi bi-person-plus text-success"></i> Nuevo cliente</strong></div>
+				<div class="card-body">
+					<form th:action="@{/admin/clientes/guardar}" method="post" class="enhanced-form">
+						<input name="nombres" class="form-control mb-2" placeholder="Nombres" required>
+						<input name="apellidos" class="form-control mb-2" placeholder="Apellidos">
+						<div class="row g-2">
+							<div class="col-md-6"><input name="dni" class="form-control mb-2" placeholder="DNI"></div>
+							<div class="col-md-6"><input name="telefono" class="form-control mb-2" placeholder="Telefono"></div>
+						</div>
+						<input name="direccion" class="form-control mb-2" placeholder="Direccion">
+						<input name="emailFacturacion" type="email" class="form-control mb-2" placeholder="Email facturacion">
+						<button class="btn btn-success btn-icon w-100"><i class="bi bi-save"></i> Guardar cliente</button>
+					</form>
+				</div>
+			</div>
+		</div>
+		<div class="col-lg-4">
+			<div class="card shadow-sm h-100">
+				<div class="card-header bg-white"><strong><i class="bi bi-building-add text-success"></i> Nuevo proveedor</strong></div>
+				<div class="card-body">
+					<form th:action="@{/admin/proveedores/guardar}" method="post" class="enhanced-form">
+						<input name="ruc" class="form-control mb-2" placeholder="RUC">
+						<input name="razonSocial" class="form-control mb-2" placeholder="Razon social" required>
+						<input name="telefono" class="form-control mb-2" placeholder="Telefono">
+						<input name="correo" type="email" class="form-control mb-2" placeholder="Correo">
+						<input name="direccion" class="form-control mb-2" placeholder="Direccion">
+						<button class="btn btn-success btn-icon w-100"><i class="bi bi-save"></i> Guardar proveedor</button>
+					</form>
+				</div>
+			</div>
+		</div>
+		<div class="col-lg-4">
+			<div class="card shadow-sm h-100">
+				<div class="card-header bg-white"><strong><i class="bi bi-person-gear text-success"></i> Nuevo usuario</strong></div>
+				<div class="card-body">
+					<form th:action="@{/admin/usuarios/guardar}" method="post" class="enhanced-form">
+						<input name="username" class="form-control mb-2" placeholder="Usuario" required>
+						<input name="email" type="email" class="form-control mb-2" placeholder="Correo" required>
+						<input name="passwordHash" class="form-control mb-2" placeholder="Password o hash BCrypt">
+						<select name="idRol" class="form-select mb-2">
+							<option value="">Rol</option>
+							<option th:each="r : ${roles}" th:value="${r.idRol}" th:text="${r.nombre}"></option>
+						</select>
+						<button class="btn btn-success btn-icon w-100"><i class="bi bi-save"></i> Guardar usuario</button>
+					</form>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<div class="row g-3 mt-1">
+		<div class="col-xl-6">
+			<div class="card shadow-sm">
+				<div class="card-header bg-white d-flex justify-content-between align-items-center">
+					<strong>Clientes</strong>
+					<input class="form-control form-control-sm table-search" data-target="#tablaClientes" style="max-width: 220px" placeholder="Buscar cliente">
+				</div>
+				<div class="card-body table-responsive">
+					<table id="tablaClientes" class="table table-hover align-middle">
+						<thead><tr><th>Nombre</th><th>Contacto</th><th>Documento</th><th class="text-end">Acciones</th></tr></thead>
+						<tbody>
+							<tr th:each="c : ${clientes}">
+								<td>
+									<strong th:text="${c.nombres + ' ' + (c.apellidos ?: '')}"></strong>
+									<div class="text-muted small" th:text="${c.emailFacturacion ?: 'Sin correo'}"></div>
+								</td>
+								<td>
+									<span th:text="${c.telefono ?: '-'}"></span>
+									<div class="text-muted small" th:text="${c.direccion ?: 'Sin direccion'}"></div>
+								</td>
+								<td>
+									<span th:text="${c.tipoDocumento ?: 'DNI'}"></span>
+									<span th:text="${c.numeroDocumento ?: c.dni ?: '-'}"></span>
+								</td>
+								<td class="text-end actions-cell">
+									<button class="btn btn-sm btn-outline-success action-btn" title="Editar"
+											data-bs-toggle="modal" th:data-bs-target="${'#editarCliente' + c.idCliente}">
+										<i class="bi bi-pencil"></i>
+									</button>
+									<a class="btn btn-sm btn-outline-danger action-btn confirm-action" title="Eliminar"
+									   data-question="Quieres eliminar este cliente?" data-confirm-text="Si, eliminar"
+									   th:href="@{/admin/clientes/eliminar/{id}(id=${c.idCliente})}">
+										<i class="bi bi-trash3"></i>
+									</a>
+								</td>
+							</tr>
+						</tbody>
+					</table>
+				</div>
+			</div>
+		</div>
+
+		<div class="col-xl-6">
+			<div class="card shadow-sm">
+				<div class="card-header bg-white d-flex justify-content-between align-items-center">
+					<strong>Proveedores</strong>
+					<input class="form-control form-control-sm table-search" data-target="#tablaProveedores" style="max-width: 220px" placeholder="Buscar proveedor">
+				</div>
+				<div class="card-body table-responsive">
+					<table id="tablaProveedores" class="table table-hover align-middle">
+						<thead><tr><th>Razon social</th><th>Contacto</th><th>Direccion</th><th class="text-end">Acciones</th></tr></thead>
+						<tbody>
+							<tr th:each="p : ${proveedores}">
+								<td>
+									<strong th:text="${p.razonSocial}"></strong>
+									<div class="text-muted small">RUC <span th:text="${p.ruc ?: '-'}"></span></div>
+								</td>
+								<td>
+									<span th:text="${p.telefono ?: '-'}"></span>
+									<div class="text-muted small" th:text="${p.correo ?: 'Sin correo'}"></div>
+								</td>
+								<td th:text="${p.direccion ?: '-'}"></td>
+								<td class="text-end actions-cell">
+									<button class="btn btn-sm btn-outline-success action-btn" title="Editar"
+											data-bs-toggle="modal" th:data-bs-target="${'#editarProveedor' + p.idProveedor}">
+										<i class="bi bi-pencil"></i>
+									</button>
+									<a class="btn btn-sm btn-outline-danger action-btn confirm-action" title="Eliminar"
+									   data-question="Quieres eliminar este proveedor?" data-confirm-text="Si, eliminar"
+									   th:href="@{/admin/proveedores/eliminar/{id}(id=${p.idProveedor})}">
+										<i class="bi bi-trash3"></i>
+									</a>
+								</td>
+							</tr>
+						</tbody>
+					</table>
+				</div>
+			</div>
+		</div>
+
+		<div class="col-12">
+			<div class="card shadow-sm">
+				<div class="card-header bg-white d-flex justify-content-between align-items-center">
+					<strong>Usuarios del sistema</strong>
+					<input class="form-control form-control-sm table-search" data-target="#tablaUsuarios" style="max-width: 220px" placeholder="Buscar usuario">
+				</div>
+				<div class="card-body table-responsive">
+					<table id="tablaUsuarios" class="table table-hover align-middle">
+						<thead><tr><th>Usuario</th><th>Proveedor</th><th>Estado</th><th>Roles</th><th class="text-end">Accion</th></tr></thead>
+						<tbody>
+							<tr th:each="u : ${usuarios}">
+								<td>
+									<div class="d-flex align-items-center gap-2">
+										<img th:if="${u.fotoPerfil != null and !#strings.isEmpty(u.fotoPerfil)}" class="admin-avatar" th:src="${u.fotoPerfil}" alt="Perfil">
+										<span th:unless="${u.fotoPerfil != null and !#strings.isEmpty(u.fotoPerfil)}" class="admin-avatar admin-avatar-empty"><i class="bi bi-person"></i></span>
+										<div>
+											<strong th:text="${u.username}"></strong>
+											<div class="text-muted small" th:text="${u.email}"></div>
+										</div>
+									</div>
+								</td>
+								<td><span class="badge text-bg-light" th:text="${u.proveedorAuth ?: 'LOCAL'}"></span></td>
+								<td>
+									<span th:if="${u.activo}" class="badge text-bg-success">Activo</span>
+									<span th:unless="${u.activo}" class="badge text-bg-secondary">Inactivo</span>
+								</td>
+								<td><span class="badge text-bg-warning me-1" th:each="r : ${u.roles}" th:text="${r.nombre}"></span></td>
+								<td class="text-end">
+									<a th:if="${u.activo}" class="btn btn-sm btn-outline-danger action-btn confirm-action" title="Desactivar"
+									   data-question="Quieres desactivar este usuario?" data-confirm-text="Si, desactivar"
+									   th:href="@{/admin/usuarios/desactivar/{id}(id=${u.idUsuario})}">
+										<i class="bi bi-person-x"></i>
+									</a>
+									<a th:unless="${u.activo}" class="btn btn-sm btn-outline-success action-btn confirm-action" title="Activar"
+									   data-question="Quieres activar este usuario?" data-confirm-text="Si, activar"
+									   th:href="@{/admin/usuarios/activar/{id}(id=${u.idUsuario})}">
+										<i class="bi bi-person-check"></i>
+									</a>
+								</td>
+							</tr>
+						</tbody>
+					</table>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<div th:each="c : ${clientes}" class="modal fade" th:id="${'editarCliente' + c.idCliente}" tabindex="-1" aria-hidden="true">
+		<div class="modal-dialog modal-lg modal-dialog-centered">
+			<div class="modal-content">
+				<div class="modal-header">
+					<h5 class="modal-title"><i class="bi bi-pencil-square text-success"></i> Editar cliente</h5>
+					<button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+				</div>
+				<form th:action="@{/admin/clientes/guardar}" method="post" class="enhanced-form">
+					<div class="modal-body">
+						<input type="hidden" name="idCliente" th:value="${c.idCliente}">
+						<div class="row g-3">
+							<div class="col-md-6"><label class="form-label">Nombres</label><input name="nombres" class="form-control" th:value="${c.nombres}" required></div>
+							<div class="col-md-6"><label class="form-label">Apellidos</label><input name="apellidos" class="form-control" th:value="${c.apellidos}"></div>
+							<div class="col-md-4"><label class="form-label">DNI legado</label><input name="dni" class="form-control" th:value="${c.dni}"></div>
+							<div class="col-md-4"><label class="form-label">Telefono</label><input name="telefono" class="form-control" th:value="${c.telefono}"></div>
+							<div class="col-md-4"><label class="form-label">Tipo documento</label><select name="tipoDocumento" class="form-select"><option value="DNI" th:selected="${c.tipoDocumento == 'DNI'}">DNI</option><option value="RUC" th:selected="${c.tipoDocumento == 'RUC'}">RUC</option><option value="CE" th:selected="${c.tipoDocumento == 'CE'}">CE</option></select></div>
+							<div class="col-md-6"><label class="form-label">Numero documento</label><input name="numeroDocumento" class="form-control" th:value="${c.numeroDocumento}"></div>
+							<div class="col-md-6"><label class="form-label">Email facturacion</label><input name="emailFacturacion" type="email" class="form-control" th:value="${c.emailFacturacion}"></div>
+							<div class="col-12"><label class="form-label">Direccion</label><input name="direccion" class="form-control" th:value="${c.direccion}"></div>
+							<div class="col-md-6"><label class="form-label">Razon social</label><input name="razonSocial" class="form-control" th:value="${c.razonSocial}"></div>
+							<div class="col-md-6"><label class="form-label">Direccion fiscal</label><input name="direccionFiscal" class="form-control" th:value="${c.direccionFiscal}"></div>
+						</div>
+					</div>
+					<div class="modal-footer">
+						<button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+						<button class="btn btn-success btn-icon"><i class="bi bi-save"></i> Guardar cambios</button>
+					</div>
+				</form>
+			</div>
+		</div>
+	</div>
+
+	<div th:each="p : ${proveedores}" class="modal fade" th:id="${'editarProveedor' + p.idProveedor}" tabindex="-1" aria-hidden="true">
+		<div class="modal-dialog modal-lg modal-dialog-centered">
+			<div class="modal-content">
+				<div class="modal-header">
+					<h5 class="modal-title"><i class="bi bi-pencil-square text-success"></i> Editar proveedor</h5>
+					<button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+				</div>
+				<form th:action="@{/admin/proveedores/guardar}" method="post" class="enhanced-form">
+					<div class="modal-body">
+						<input type="hidden" name="idProveedor" th:value="${p.idProveedor}">
+						<div class="row g-3">
+							<div class="col-md-4"><label class="form-label">RUC</label><input name="ruc" class="form-control" th:value="${p.ruc}"></div>
+							<div class="col-md-8"><label class="form-label">Razon social</label><input name="razonSocial" class="form-control" th:value="${p.razonSocial}" required></div>
+							<div class="col-md-6"><label class="form-label">Telefono</label><input name="telefono" class="form-control" th:value="${p.telefono}"></div>
+							<div class="col-md-6"><label class="form-label">Correo</label><input name="correo" type="email" class="form-control" th:value="${p.correo}"></div>
+							<div class="col-12"><label class="form-label">Direccion</label><input name="direccion" class="form-control" th:value="${p.direccion}"></div>
+						</div>
+					</div>
+					<div class="modal-footer">
+						<button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+						<button class="btn btn-success btn-icon"><i class="bi bi-save"></i> Guardar cambios</button>
+					</div>
+				</form>
+			</div>
+		</div>
+	</div>
+</main>
+
+<div th:replace="~{fragments/ui :: scripts}"></div>
+</body>
+</html>

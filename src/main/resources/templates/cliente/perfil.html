@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/ui :: head('FerreMax - Mi perfil')}"></head>
+<body>
+<div th:replace="~{fragments/ui :: navbar}"></div>
+<div th:replace="~{fragments/ui :: toasts}"></div>
+
+<main class="container-fluid px-4 py-4 fade-up profile-page">
+	<div class="commerce-header mb-4">
+		<div>
+			<span class="eyebrow"><i class="bi bi-person-badge"></i> Cuenta cliente</span>
+			<h1 class="page-title mb-1">Mi perfil</h1>
+			<p class="text-muted mb-0">Actualiza tus datos, foto y datos de facturacion para compras futuras.</p>
+		</div>
+		<a class="btn btn-outline-success btn-icon" th:href="@{/}">
+			<i class="bi bi-shop"></i> Volver a la tienda
+		</a>
+	</div>
+
+	<div class="row g-4">
+		<div class="col-xl-4">
+			<section class="profile-card">
+				<div class="profile-cover"></div>
+				<div class="profile-avatar-wrap">
+					<img th:if="${usuario.fotoPerfil != null and !#strings.isEmpty(usuario.fotoPerfil)}"
+						 th:src="${usuario.fotoPerfil}" th:alt="${cliente.nombres}" class="profile-avatar">
+					<div th:unless="${usuario.fotoPerfil != null and !#strings.isEmpty(usuario.fotoPerfil)}" class="profile-avatar placeholder-avatar">
+						<i class="bi bi-person"></i>
+					</div>
+				</div>
+				<div class="profile-card-body">
+					<h2 th:text="${cliente.nombres + ' ' + (cliente.apellidos ?: '')}">Cliente FerreMax</h2>
+					<p th:text="${usuario.email}">cliente@ferremax.pe</p>
+					<div class="profile-badges">
+						<span><i class="bi bi-shield-check"></i> <span th:text="${usuario.proveedorAuth ?: 'LOCAL'}"></span></span>
+						<span th:if="${usuario.emailVerificado}"><i class="bi bi-envelope-check"></i> Email verificado</span>
+						<span th:if="${cliente.telefonoVerificado}"><i class="bi bi-phone"></i> Celular verificado</span>
+					</div>
+					<form class="mt-4" th:action="@{/cliente/perfil/foto}" method="post" enctype="multipart/form-data">
+						<label class="form-label">Cambiar foto</label>
+						<input class="form-control" type="file" name="foto" accept="image/png,image/jpeg,image/webp" required>
+						<button class="btn btn-success btn-icon w-100 mt-3">
+							<i class="bi bi-camera"></i> Guardar foto
+						</button>
+						<p class="small text-muted mt-2 mb-0">Formatos permitidos: JPG, PNG o WebP. Maximo 2 MB.</p>
+					</form>
+				</div>
+			</section>
+		</div>
+
+		<div class="col-xl-8">
+			<section class="card shadow-sm profile-form-card">
+				<div class="card-header bg-white">
+					<strong><i class="bi bi-pencil-square text-success"></i> Datos personales</strong>
+				</div>
+				<div class="card-body p-4">
+					<form th:action="@{/cliente/perfil}" method="post" class="enhanced-form">
+						<div class="row g-3">
+							<div class="col-md-6">
+								<label class="form-label">Nombres</label>
+								<input name="nombres" class="form-control" th:value="${cliente.nombres}" pattern="[A-Za-zÁÉÍÓÚáéíóúÑñ ]{2,80}" required>
+							</div>
+							<div class="col-md-6">
+								<label class="form-label">Apellidos</label>
+								<input name="apellidos" class="form-control" th:value="${cliente.apellidos}" pattern="[A-Za-zÁÉÍÓÚáéíóúÑñ ]{2,90}">
+							</div>
+							<div class="col-md-6">
+								<label class="form-label">Correo</label>
+								<input name="email" type="email" class="form-control" th:value="${usuario.email}" required>
+							</div>
+							<div class="col-md-6">
+								<label class="form-label">Celular</label>
+								<input name="telefono" class="form-control" th:value="${cliente.telefono}" pattern="9[0-9]{8}" placeholder="900000000">
+							</div>
+							<div class="col-12">
+								<label class="form-label">Direccion</label>
+								<input name="direccion" class="form-control" th:value="${cliente.direccion}" maxlength="180" placeholder="Direccion de entrega o referencia">
+							</div>
+						</div>
+
+						<hr class="my-4">
+						<div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
+							<div>
+								<h5 class="mb-1">Facturacion</h5>
+								<p class="text-muted mb-0">Datos usados para boleta o factura academica.</p>
+							</div>
+							<span class="status-pill"><i class="bi bi-receipt"></i> V2 comprobantes</span>
+						</div>
+						<div class="row g-3">
+							<div class="col-md-4">
+								<label class="form-label">Tipo documento</label>
+								<select name="tipoDocumento" class="form-select">
+									<option value="DNI" th:selected="${cliente.tipoDocumento == 'DNI'}">DNI</option>
+									<option value="RUC" th:selected="${cliente.tipoDocumento == 'RUC'}">RUC</option>
+									<option value="CE" th:selected="${cliente.tipoDocumento == 'CE'}">Carnet extranjeria</option>
+								</select>
+							</div>
+							<div class="col-md-4">
+								<label class="form-label">Numero documento</label>
+								<input name="numeroDocumento" class="form-control" th:value="${cliente.numeroDocumento}" pattern="[0-9A-Za-z]{8,12}">
+							</div>
+							<div class="col-md-4">
+								<label class="form-label">Email facturacion</label>
+								<input name="emailFacturacion" type="email" class="form-control" th:value="${cliente.emailFacturacion}">
+							</div>
+							<div class="col-md-6">
+								<label class="form-label">Razon social</label>
+								<input name="razonSocial" class="form-control" th:value="${cliente.razonSocial}" maxlength="160">
+							</div>
+							<div class="col-md-6">
+								<label class="form-label">Direccion fiscal</label>
+								<input name="direccionFiscal" class="form-control" th:value="${cliente.direccionFiscal}" maxlength="220">
+							</div>
+						</div>
+
+						<div class="d-flex justify-content-end gap-2 mt-4">
+							<a class="btn btn-outline-success btn-icon" th:href="@{/}"><i class="bi bi-x-lg"></i> Cancelar</a>
+							<button class="btn btn-success btn-icon"><i class="bi bi-save"></i> Guardar cambios</button>
+						</div>
+					</form>
+				</div>
+			</section>
+		</div>
+	</div>
+</main>
+
+<div th:replace="~{fragments/ui :: scripts}"></div>
+</body>
+</html>

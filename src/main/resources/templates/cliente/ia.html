@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/ui :: head('FerreMax - IA')}"></head>
+<body>
+<div th:replace="~{fragments/ui :: navbar}"></div>
+<div th:replace="~{fragments/ui :: toasts}"></div>
+
+<main class="ia-page fade-up">
+	<section class="ia-shell">
+		<div class="ia-hero">
+			<div>
+				<span class="ia-kicker"><i class="bi bi-stars"></i> AsesorIA FerreMax</span>
+				<h1>Cuentame tu proyecto y te recomiendo productos reales</h1>
+				<p>Ideal para pintar, reparar, instalar, perforar, renovar o comparar opciones antes de comprar.</p>
+			</div>
+			<div class="ia-robot-mark"><i class="bi bi-robot"></i></div>
+		</div>
+
+		<div class="chat-window">
+			<div class="chat-toolbar">
+				<div class="d-flex align-items-center gap-2">
+					<span class="chat-status"></span>
+					<strong>Chat de asesoria</strong>
+				</div>
+				<span class="text-muted small" th:if="${historialPersistente}">Historial guardado en tu cuenta</span>
+				<span class="text-muted small" th:unless="${historialPersistente}">Historial temporal de esta sesion</span>
+			</div>
+
+			<div class="chat-body">
+				<div class="chat-message bot">
+					<div class="message-avatar"><i class="bi bi-robot"></i></div>
+					<div class="message-bubble">
+						Hola. Dime que necesitas hacer y te sugerire productos del inventario, cantidades aproximadas y cuidados importantes.
+					</div>
+				</div>
+				<div class="chat-message user" th:if="${pregunta}">
+					<div class="message-bubble" th:text="${pregunta}"></div>
+					<div class="message-avatar"><i class="bi bi-person"></i></div>
+				</div>
+				<div class="chat-message bot" th:if="${respuesta}">
+					<div class="message-avatar"><i class="bi bi-robot"></i></div>
+					<div class="message-bubble" th:text="${respuesta}"></div>
+				</div>
+			</div>
+
+			<div class="suggestion-row">
+				<button type="button" class="suggestion-chip" data-prompt="Necesito pintar una pared interior de 20 m2">Pintar una pared</button>
+				<button type="button" class="suggestion-chip" data-prompt="Que necesito para instalar una ducha electrica?">Instalar ducha</button>
+				<button type="button" class="suggestion-chip" data-prompt="Busco herramientas para perforar concreto">Perforar concreto</button>
+			</div>
+
+			<form class="chat-compose" th:action="@{/cliente/ia/preguntar}" method="post">
+				<textarea id="iaPregunta" name="pregunta" class="form-control" rows="2" placeholder="Escribe aqui tu consulta..." required th:text="${pregunta}"></textarea>
+				<button class="btn btn-success btn-icon" title="Enviar consulta"><i class="bi bi-send"></i> Enviar</button>
+			</form>
+		</div>
+
+		<div class="history-panel" th:if="${consultas != null and !consultas.isEmpty()}">
+			<div class="d-flex justify-content-between align-items-center mb-3">
+				<h2 class="h5 mb-0">Historial reciente</h2>
+				<span class="badge text-bg-success" th:text="${consultas.size()} + ' consultas'"></span>
+			</div>
+			<p class="small text-muted" th:unless="${historialPersistente}">Este historial se conserva mientras el navegador mantenga la sesion abierta. Si inicias sesion, tus consultas quedan asociadas a tu cuenta.</p>
+			<div class="history-list">
+				<div class="history-item" th:each="c : ${consultas}">
+					<div class="small text-muted" th:text="${c.fechaConsulta}"></div>
+					<strong th:text="${c.pregunta}"></strong>
+					<p class="mb-0" th:text="${c.respuesta}"></p>
+				</div>
+			</div>
+		</div>
+	</section>
+</main>
+
+<div th:replace="~{fragments/ui :: scripts}"></div>
+</body>
+</html>

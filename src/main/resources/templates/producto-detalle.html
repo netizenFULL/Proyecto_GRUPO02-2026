@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/ui :: head('FerreMax - Producto')}"></head>
+<body>
+<div th:replace="~{fragments/ui :: navbar}"></div>
+<div th:replace="~{fragments/ui :: toasts}"></div>
+
+<main class="container py-4 fade-up">
+	<nav class="small mb-3">
+		<a class="text-decoration-none text-success" th:href="@{/}">Inicio</a>
+		<span class="text-muted mx-2">/</span>
+		<span class="text-muted" th:text="${producto.categoria != null ? producto.categoria.nombre : 'Producto'}"></span>
+	</nav>
+	<div class="row g-4">
+		<div class="col-lg-6">
+			<div class="detail-gallery">
+				<img class="detail-main-img" th:src="${imagen}" th:alt="${producto.nombre}">
+				<div class="d-flex gap-2 mt-3">
+					<img class="thumb-img" th:src="${imagen}" th:alt="${producto.nombre}">
+					<img class="thumb-img" th:src="${imagen}" th:alt="${producto.nombre}">
+					<img class="thumb-img" th:src="${imagen}" th:alt="${producto.nombre}">
+				</div>
+			</div>
+		</div>
+		<div class="col-lg-6">
+			<div class="card shadow-sm">
+				<div class="card-body p-4">
+					<span class="badge text-bg-success mb-3" th:text="${producto.marca != null ? producto.marca.nombre : 'FerreMax'}"></span>
+					<h1 class="page-title" th:text="${producto.nombre}"></h1>
+					<div class="text-warning mb-3">
+						<i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-half"></i>
+						<span class="text-muted ms-2">4.6 | 18 valoraciones</span>
+					</div>
+					<p class="text-muted" th:text="${producto.descripcion}"></p>
+					<hr>
+					<div class="d-flex justify-content-between align-items-center mb-3 gap-3">
+						<div>
+							<div class="text-muted">Precio online</div>
+							<div class="display-6 fw-bold text-success">S/ <span th:text="${producto.precio}"></span></div>
+						</div>
+						<span class="badge bg-secondary fs-6" th:text="${'Stock ' + producto.stockActual}"></span>
+					</div>
+					<div class="stock-meter mb-3"><span></span></div>
+					<div class="detail-benefits">
+						<div class="benefit-pill"><i class="bi bi-truck text-success"></i> Recojo o delivery</div>
+						<div class="benefit-pill"><i class="bi bi-receipt text-success"></i> Boleta o factura</div>
+						<div class="benefit-pill"><i class="bi bi-shield-check text-success"></i> Compra segura</div>
+					</div>
+					<form class="mt-3 enhanced-form" th:action="@{/carrito/agregar}" method="post">
+						<input type="hidden" name="idProducto" th:value="${producto.idProducto}">
+						<label class="form-label">Cantidad</label>
+						<div class="input-group mb-3">
+							<input name="cantidad" type="number" min="1" value="1" class="form-control">
+							<button class="btn btn-success btn-icon"><i class="bi bi-bag-plus"></i> Agregar al carrito</button>
+						</div>
+					</form>
+					<div class="d-flex flex-wrap gap-2">
+						<a class="btn btn-outline-success btn-icon" th:href="@{/cliente/ia}"><i class="bi bi-stars"></i> Preguntar si me sirve</a>
+						<a class="btn btn-outline-secondary btn-icon" th:href="@{/}"><i class="bi bi-grid"></i> Volver al catalogo</a>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<section class="mt-5">
+		<div class="d-flex justify-content-between align-items-end mb-3">
+			<div>
+				<h2 class="page-title mb-1">Productos similares</h2>
+				<p class="text-muted mb-0">Opciones de la misma categoria para comparar.</p>
+			</div>
+		</div>
+		<div class="row g-3">
+			<div class="col-sm-6 col-lg-3" th:each="p : ${relacionados}">
+				<div class="card product-card reveal-card">
+					<a th:href="@{/producto/{id}(id=${p.idProducto})}">
+						<img class="product-img" th:src="${imagenes[p.idProducto]}" th:alt="${p.nombre}">
+					</a>
+					<div class="card-body">
+						<h6 th:text="${p.nombre}"></h6>
+						<strong class="text-success">S/ <span th:text="${p.precio}"></span></strong>
+					</div>
+				</div>
+			</div>
+		</div>
+	</section>
+</main>
+
+<div th:replace="~{fragments/ui :: scripts}"></div>
+</body>
+</html>

@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/ui :: head('FerreMax - Compra confirmada')}"></head>
+<body>
+<div th:replace="~{fragments/ui :: navbar}"></div>
+<div th:replace="~{fragments/ui :: toasts}"></div>
+
+<main class="container py-5 fade-up">
+	<div class="success-hero mb-4">
+		<div class="success-icon"><i class="bi bi-check2-circle"></i></div>
+		<h1>Compra confirmada</h1>
+		<p>Tu pago sandbox fue aprobado y el comprobante academico ya esta listo.</p>
+		<div class="d-flex flex-wrap justify-content-center gap-2">
+			<a th:if="${comprobante != null}" class="btn btn-light btn-icon" th:href="@{/comprobantes/{id}/pdf(id=${comprobante.idComprobante})}">
+				<i class="bi bi-file-earmark-pdf"></i> Descargar comprobante
+			</a>
+			<a class="btn btn-outline-light btn-icon" th:href="@{/}"><i class="bi bi-shop"></i> Seguir comprando</a>
+		</div>
+	</div>
+
+	<div class="row g-4">
+		<div class="col-lg-8">
+			<div class="card shadow-sm">
+				<div class="card-header bg-white"><strong><i class="bi bi-bag-check text-success"></i> Detalle del pedido</strong></div>
+				<div class="card-body table-responsive">
+					<table class="table align-middle">
+						<thead><tr><th>Producto</th><th>Cantidad</th><th>Precio</th><th>Total</th></tr></thead>
+						<tbody>
+							<tr th:each="d : ${detalles}">
+								<td th:text="${d.producto.nombre}"></td>
+								<td th:text="${d.cantidad}"></td>
+								<td>S/ <span th:text="${d.precioUnitario}"></span></td>
+								<td><strong>S/ <span th:text="${d.totalLinea}"></span></strong></td>
+							</tr>
+						</tbody>
+					</table>
+				</div>
+			</div>
+		</div>
+		<div class="col-lg-4">
+			<div class="card shadow-sm checkout-summary position-static">
+				<div class="card-body">
+					<h4>Resumen</h4>
+					<div class="summary-line"><span>Pedido</span><strong>#<span th:text="${pedido.idPedido}"></span></strong></div>
+					<div class="summary-line"><span>Estado</span><span class="badge text-bg-success" th:text="${pedido.estado}"></span></div>
+					<div class="summary-line"><span>Pago</span><span class="badge text-bg-success" th:text="${pago != null ? pago.estado : 'APROBADO'}"></span></div>
+					<div class="summary-line"><span>Metodo</span><strong th:text="${pago != null ? pago.respuestaPasarela : 'Mercado Pago sandbox'}"></strong></div>
+					<div class="summary-line"><span>Subtotal</span><strong>S/ <span th:text="${pedido.subtotal}"></span></strong></div>
+					<div class="summary-line"><span>IGV</span><strong>S/ <span th:text="${pedido.igv}"></span></strong></div>
+					<hr>
+					<div class="summary-total"><span>Total</span><strong>S/ <span th:text="${pedido.total}"></span></strong></div>
+					<div th:if="${comprobante != null}" class="alert alert-warning small mb-0">
+						<strong th:text="${comprobante.tipo + ' ' + comprobante.serie + '-' + #numbers.formatInteger(comprobante.correlativo, 8)}"></strong><br>
+						Documento academico sin validez SUNAT.
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+</main>
+
+<div th:replace="~{fragments/ui :: scripts}"></div>
+</body>
+</html>

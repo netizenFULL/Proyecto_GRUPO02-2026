@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/ui :: head('FerreMax - Catalogo')}"></head>
+<body>
+<div th:replace="~{fragments/ui :: navbar}"></div>
+<div th:replace="~{fragments/ui :: toasts}"></div>
+
+<main class="container-fluid px-4 mt-4 fade-up admin-page catalog-admin-page">
+	<div class="admin-header mb-4">
+		<div>
+			<span class="eyebrow"><i class="bi bi-box-seam"></i> Administracion</span>
+			<h1 class="page-title mb-1">Catalogo</h1>
+			<p class="text-muted mb-0">Productos con imagen, categoria, marca, precio y control de stock.</p>
+		</div>
+		<a class="btn btn-outline-success btn-icon" th:href="@{/cliente/catalogo}">
+			<i class="bi bi-eye"></i>
+			Vista cliente
+		</a>
+	</div>
+
+	<div class="row g-3">
+		<div class="col-xl-3 col-lg-4">
+			<div class="card shadow-sm mb-3 admin-soft-card">
+				<div class="card-header bg-white"><strong><i class="bi bi-tags text-success"></i> Categorias</strong></div>
+				<div class="card-body">
+					<form class="enhanced-form" th:action="@{/admin/categorias/guardar}" method="post">
+						<input name="nombre" class="form-control mb-2" placeholder="Nombre" required>
+						<input name="descripcion" class="form-control mb-2" placeholder="Descripcion">
+						<button class="btn btn-success btn-icon w-100"><i class="bi bi-plus-circle"></i> Guardar categoria</button>
+					</form>
+					<ul class="list-group mt-3">
+						<li class="list-group-item d-flex justify-content-between align-items-center admin-list-row" th:each="c : ${categorias}">
+							<span th:text="${c.nombre}"></span>
+							<i class="bi bi-check-circle text-success"></i>
+						</li>
+					</ul>
+				</div>
+			</div>
+			<div class="card shadow-sm admin-soft-card">
+				<div class="card-header bg-white"><strong><i class="bi bi-award text-success"></i> Marcas</strong></div>
+				<div class="card-body">
+					<form class="enhanced-form" th:action="@{/admin/marcas/guardar}" method="post">
+						<input name="nombre" class="form-control mb-2" placeholder="Nombre" required>
+						<button class="btn btn-success btn-icon w-100"><i class="bi bi-plus-circle"></i> Guardar marca</button>
+					</form>
+					<ul class="list-group mt-3">
+						<li class="list-group-item d-flex justify-content-between align-items-center admin-list-row" th:each="m : ${marcas}">
+							<span th:text="${m.nombre}"></span>
+							<a class="btn btn-sm btn-outline-danger action-btn confirm-action" title="Eliminar marca"
+							   data-question="Quieres eliminar esta marca?" data-confirm-text="Si, eliminar"
+							   th:href="@{/admin/marcas/eliminar/{id}(id=${m.idMarca})}">
+								<i class="bi bi-trash3"></i>
+							</a>
+						</li>
+					</ul>
+				</div>
+			</div>
+		</div>
+
+		<div class="col-xl-9 col-lg-8">
+			<div class="card shadow-sm mb-3 admin-soft-card">
+				<div class="card-header bg-white"><strong><i class="bi bi-box-seam text-success"></i> Nuevo producto</strong></div>
+				<div class="card-body">
+					<form class="row g-3 enhanced-form" th:action="@{/admin/productos/guardar}" method="post">
+						<div class="col-md-2"><label class="form-label">Codigo</label><input name="codigo" class="form-control" placeholder="FER001" required></div>
+						<div class="col-md-4"><label class="form-label">Nombre</label><input name="nombre" class="form-control" placeholder="Nombre comercial" required></div>
+						<div class="col-md-2"><label class="form-label">Precio</label><input name="precio" type="number" step="0.01" class="form-control" placeholder="S/ 0.00" required></div>
+						<div class="col-md-2"><label class="form-label">Stock</label><input name="stockActual" type="number" class="form-control" placeholder="0" required></div>
+						<div class="col-md-2"><label class="form-label">Minimo</label><input name="stockMinimo" type="number" class="form-control" placeholder="0" required></div>
+						<div class="col-md-4"><label class="form-label">Descripcion</label><input name="descripcion" class="form-control" placeholder="Uso, medida o presentacion"></div>
+						<div class="col-md-4"><label class="form-label">Imagen</label><input name="urlImagen" class="form-control" placeholder="/img/products/producto.svg o URL https://..."></div>
+						<div class="col-md-2">
+							<label class="form-label">Categoria</label>
+							<select name="idCategoria" class="form-select" required>
+								<option value="">Categoria</option>
+								<option th:each="c : ${categorias}" th:value="${c.idCategoria}" th:text="${c.nombre}"></option>
+							</select>
+						</div>
+						<div class="col-md-2">
+							<label class="form-label">Marca</label>
+							<select name="idMarca" class="form-select" required>
+								<option value="">Marca</option>
+								<option th:each="m : ${marcas}" th:value="${m.idMarca}" th:text="${m.nombre}"></option>
+							</select>
+						</div>
+						<div class="col-12">
+							<button class="btn btn-success btn-icon"><i class="bi bi-save"></i> Guardar producto</button>
+						</div>
+					</form>
+				</div>
+			</div>
+
+			<div class="card shadow-sm admin-soft-card">
+				<div class="card-header bg-white d-flex justify-content-between align-items-center">
+					<strong><i class="bi bi-grid text-success"></i> Productos registrados</strong>
+					<div class="d-flex flex-wrap align-items-center gap-2">
+						<div class="input-group input-group-sm" style="max-width: 320px">
+							<span class="input-group-text"><i class="bi bi-search"></i></span>
+							<input class="form-control table-search" data-target="#tablaProductosAdmin" placeholder="Buscar producto...">
+						</div>
+						<span class="badge text-bg-success" th:text="${totalProductosAdmin} + ' registros'"></span>
+					</div>
+				</div>
+				<div class="card-body table-responsive">
+					<table id="tablaProductosAdmin" class="table table-hover align-middle">
+						<thead><tr><th>Imagen</th><th>Codigo</th><th>Producto</th><th>Categoria</th><th>Marca</th><th>Precio</th><th>Stock</th><th>Estado</th><th>Acciones</th></tr></thead>
+						<tbody>
+							<tr th:each="p : ${productos}">
+								<td><img class="thumb-img" th:src="${imagenes[p.idProducto]}" th:alt="${p.nombre}"></td>
+								<td th:text="${p.codigo}"></td>
+								<td>
+									<strong th:text="${p.nombre}"></strong>
+									<div class="text-muted small" th:text="${p.descripcion}"></div>
+								</td>
+								<td th:text="${p.categoria != null ? p.categoria.nombre : '-'}"></td>
+								<td th:text="${p.marca != null ? p.marca.nombre : '-'}"></td>
+								<td>S/ <span th:text="${p.precio}"></span></td>
+								<td><span class="badge bg-secondary badge-stock" th:text="${p.stockActual}"></span></td>
+								<td>
+									<span th:if="${p.activo}" class="badge text-bg-success">Activo</span>
+									<span th:unless="${p.activo}" class="badge text-bg-secondary">Inactivo</span>
+								</td>
+								<td>
+									<div class="table-actions">
+										<a th:if="${p.activo}" class="btn btn-sm btn-outline-warning action-btn confirm-action" title="Desactivar"
+										   data-question="Quieres desactivar este producto?" data-confirm-text="Si, desactivar"
+										   th:href="@{/admin/productos/desactivar/{id}(id=${p.idProducto})}">
+											<i class="bi bi-slash-circle"></i>
+										</a>
+										<a th:unless="${p.activo}" class="btn btn-sm btn-outline-success action-btn confirm-action" title="Activar"
+										   data-question="Quieres activar este producto?" data-confirm-text="Si, activar"
+										   th:href="@{/admin/productos/activar/{id}(id=${p.idProducto})}">
+											<i class="bi bi-check-circle"></i>
+										</a>
+										<a class="btn btn-sm btn-outline-danger action-btn confirm-action" title="Eliminar"
+										   data-question="Quieres eliminar definitivamente este producto?" data-confirm-text="Si, eliminar"
+										   th:href="@{/admin/productos/eliminar/{id}(id=${p.idProducto})}">
+											<i class="bi bi-trash3"></i>
+										</a>
+									</div>
+								</td>
+							</tr>
+						</tbody>
+					</table>
+				</div>
+				<div class="card-footer bg-white" th:if="${totalPaginas > 1}">
+					<nav aria-label="Paginacion de productos admin">
+						<ul class="pagination justify-content-end flex-wrap gap-1 mb-0">
+							<li class="page-item" th:classappend="${paginaActual == 1} ? 'disabled'">
+								<a class="page-link" th:href="@{/admin/catalogo(pagina=${paginaActual - 1})}">
+									<i class="bi bi-chevron-left"></i>
+								</a>
+							</li>
+							<li class="page-item" th:each="n : ${#numbers.sequence(1, totalPaginas)}"
+								th:classappend="${n == paginaActual} ? 'active'">
+								<a class="page-link" th:href="@{/admin/catalogo(pagina=${n})}" th:text="${n}"></a>
+							</li>
+							<li class="page-item" th:classappend="${paginaActual == totalPaginas} ? 'disabled'">
+								<a class="page-link" th:href="@{/admin/catalogo(pagina=${paginaActual + 1})}">
+									<i class="bi bi-chevron-right"></i>
+								</a>
+							</li>
+						</ul>
+					</nav>
+				</div>
+			</div>
+		</div>
+	</div>
+</main>
+
+<div th:replace="~{fragments/ui :: scripts}"></div>
+</body>
+</html>

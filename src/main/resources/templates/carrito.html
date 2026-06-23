@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/ui :: head('FerreMax - Checkout')}"></head>
+<body>
+<div th:replace="~{fragments/ui :: navbar}"></div>
+<div th:replace="~{fragments/ui :: toasts}"></div>
+
+<main class="container-fluid px-4 py-4 fade-up">
+	<div class="commerce-header mb-4">
+		<div>
+			<span class="eyebrow"><i class="bi bi-shield-check"></i> Compra segura</span>
+			<h1 class="page-title mb-1">Checkout FerreMax</h1>
+			<p class="text-muted mb-0">Revisa tu carrito, confirma entrega y prepara el comprobante.</p>
+		</div>
+		<a class="btn btn-outline-success btn-icon" th:href="@{/}">
+			<i class="bi bi-arrow-left"></i> Seguir comprando
+		</a>
+	</div>
+
+	<div class="checkout-steps mb-4">
+		<div class="checkout-step active"><span>1</span><strong>Carrito</strong></div>
+		<div class="checkout-step"><span>2</span><strong>Entrega</strong></div>
+		<div class="checkout-step"><span>3</span><strong>Pago</strong></div>
+	</div>
+
+	<div class="row g-4">
+		<div class="col-xl-8">
+			<div class="card shadow-sm checkout-card">
+				<div class="card-header bg-white d-flex justify-content-between align-items-center">
+					<strong><i class="bi bi-bag text-success"></i> Productos seleccionados</strong>
+					<form th:if="${!items.isEmpty()}" th:action="@{/carrito/vaciar}" method="post"
+						  class="confirm-action" data-question="Quieres vaciar el carrito?" data-confirm-text="Si, vaciar">
+						<button class="btn btn-sm btn-outline-danger btn-icon"><i class="bi bi-trash3"></i> Vaciar</button>
+					</form>
+				</div>
+				<div class="card-body">
+					<div th:if="${items.isEmpty()}" class="empty-state">
+						<i class="bi bi-bag-x"></i>
+						<h3>Tu carrito esta vacio</h3>
+						<p>Agrega productos del catalogo para iniciar una compra.</p>
+						<a class="btn btn-success btn-icon" th:href="@{/}"><i class="bi bi-shop"></i> Ir al catalogo</a>
+					</div>
+
+					<div class="cart-list" th:unless="${items.isEmpty()}">
+						<div class="cart-item" th:each="item : ${items}">
+							<img class="cart-item-img" th:src="${imagenes[item.key.idProducto]}" th:alt="${item.key.nombre}">
+							<div class="cart-item-info">
+								<div class="d-flex flex-wrap justify-content-between gap-2">
+									<div>
+										<h5 th:text="${item.key.nombre}"></h5>
+										<p th:text="${item.key.descripcion}"></p>
+									</div>
+									<span class="badge text-bg-success align-self-start" th:text="${item.key.marca != null ? item.key.marca.nombre : 'FerreMax'}"></span>
+								</div>
+								<div class="cart-meta">
+									<span>S/ <strong th:text="${item.key.precio}"></strong> c/u</span>
+									<span>Subtotal: S/ <strong th:text="${item.key.precio * item.value}"></strong></span>
+								</div>
+								<div class="qty-control mt-2" aria-label="Actualizar cantidad">
+									<form th:action="@{/carrito/cantidad}" method="post">
+										<input type="hidden" name="idProducto" th:value="${item.key.idProducto}">
+										<input type="hidden" name="accion" value="restar">
+										<button class="qty-btn" title="Restar cantidad"><i class="bi bi-dash"></i></button>
+									</form>
+									<span th:text="${item.value}"></span>
+									<form th:action="@{/carrito/cantidad}" method="post">
+										<input type="hidden" name="idProducto" th:value="${item.key.idProducto}">
+										<input type="hidden" name="accion" value="sumar">
+										<button class="qty-btn" title="Sumar cantidad"><i class="bi bi-plus"></i></button>
+									</form>
+								</div>
+							</div>
+							<form th:action="@{/carrito/quitar}" method="post" class="confirm-action"
+								  data-question="Quieres quitar este producto del carrito?" data-confirm-text="Si, quitar">
+								<input type="hidden" name="idProducto" th:value="${item.key.idProducto}">
+								<button class="btn btn-outline-danger action-btn" title="Quitar"><i class="bi bi-x-lg"></i></button>
+							</form>
+						</div>
+					</div>
+				</div>
+			</div>
+
+			<div class="card shadow-sm checkout-card mt-3" th:unless="${items.isEmpty()}">
+				<div class="card-body">
+					<h5><i class="bi bi-credit-card text-success"></i> Metodo de pago sandbox</h5>
+					<div class="payment-grid">
+						<label class="payment-option active">
+							<input type="radio" name="metodoPagoVisual" value="TARJETA_DEMO" checked data-payment-value="TARJETA_DEMO">
+							<span class="payment-icon"><i class="bi bi-credit-card-2-front"></i></span>
+							<span><strong>Tarjeta demo</strong><small>Mercado Pago sandbox</small></span>
+						</label>
+						<label class="payment-option">
+							<input type="radio" name="metodoPagoVisual" value="YAPE_DEMO" data-payment-value="YAPE_DEMO">
+							<span class="payment-icon"><i class="bi bi-qr-code"></i></span>
+							<span><strong>Yape / QR</strong><small>Simulado para la presentacion</small></span>
+						</label>
+						<label class="payment-option">
+							<input type="radio" name="metodoPagoVisual" value="EFECTIVO_DEMO" data-payment-value="EFECTIVO_DEMO">
+							<span class="payment-icon"><i class="bi bi-cash-coin"></i></span>
+							<span><strong>Efectivo</strong><small>Pago contra entrega demo</small></span>
+						</label>
+					</div>
+					<div class="demo-card-panel mt-3">
+						<div>
+							<strong>Tarjetas de prueba Mercado Pago</strong>
+							<p class="mb-0">Usa estos datos como referencia visual para explicar el flujo sandbox.</p>
+						</div>
+						<div class="demo-card-list">
+							<span><i class="bi bi-credit-card"></i> Visa aprobada: 4509 9535 6623 3704</span>
+							<span><i class="bi bi-credit-card"></i> Mastercard aprobada: 5031 7557 3453 0604</span>
+						</div>
+					</div>
+				</div>
+			</div>
+
+			<div class="row g-3 mt-1" th:unless="${items.isEmpty()}">
+				<div class="col-md-6">
+					<div class="card shadow-sm checkout-card h-100">
+						<div class="card-body">
+							<h5><i class="bi bi-truck text-success"></i> Entrega</h5>
+							<div class="option-tile active">
+								<i class="bi bi-shop"></i>
+								<div><strong>Recojo en tienda</strong><span>Disponible hoy, sin costo.</span></div>
+							</div>
+							<div class="option-tile">
+								<i class="bi bi-geo-alt"></i>
+								<div><strong>Delivery local</strong><span>Se calculara en la V2 segun distrito.</span></div>
+							</div>
+						</div>
+					</div>
+				</div>
+				<div class="col-md-6">
+					<div class="card shadow-sm checkout-card h-100">
+						<div class="card-body">
+							<h5><i class="bi bi-receipt text-success"></i> Comprobante</h5>
+							<div class="option-tile active">
+								<i class="bi bi-file-earmark-text"></i>
+								<div><strong>Boleta</strong><span>Para cliente final.</span></div>
+							</div>
+							<div class="option-tile">
+								<i class="bi bi-building"></i>
+								<div><strong>Factura</strong><span>Solicitara RUC y razon social en V2.</span></div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+
+		<div class="col-xl-4">
+			<div class="card shadow-sm checkout-summary">
+				<div class="card-body">
+					<h4 class="mb-3">Resumen de compra</h4>
+					<form class="enhanced-form" th:action="@{/checkout/pago}" method="post">
+					<input id="metodoPagoSeleccionado" type="hidden" name="metodoPago" value="TARJETA_DEMO">
+					<div class="summary-line">
+						<span>Subtotal</span>
+						<strong>S/ <span th:text="${total}"></span></strong>
+					</div>
+					<div class="summary-line">
+						<span>Envio</span>
+						<strong>Por definir</strong>
+					</div>
+					<div class="summary-line">
+						<span>Comprobante</span>
+						<select name="tipoComprobante" class="form-select form-select-sm" style="max-width: 150px">
+							<option value="BOLETA">Boleta</option>
+							<option value="FACTURA">Factura</option>
+						</select>
+					</div>
+					<label class="form-label mt-2">Direccion de entrega</label>
+					<input name="direccionEntrega" class="form-control" placeholder="Recojo en tienda o direccion">
+					<hr>
+					<div class="summary-total">
+						<span>Total estimado</span>
+						<strong>S/ <span th:text="${total}"></span></strong>
+					</div>
+					<button class="btn btn-success btn-icon w-100 mt-3" type="submit" th:disabled="${items.isEmpty()}">
+						<i class="bi bi-credit-card"></i> Ir a pago seguro
+					</button>
+					</form>
+					<p class="small text-muted mt-3 mb-0">Primero validaras el metodo sandbox. El pedido se crea recien al aprobar el pago.</p>
+				</div>
+			</div>
+		</div>
+	</div>
+</main>
+
+<div th:replace="~{fragments/ui :: scripts}"></div>
+</body>
+</html>
